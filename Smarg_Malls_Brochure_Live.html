@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smarg — AI-Powered Smart Surveillance for Malls & Retail Chains</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:#0D1B2A; --navy-mid:#162032; --navy-card:#1C2B3A;
+    --cyan:#00C8E0; --cyan-dim:#00a8bd; --cyan-glow:rgba(0,200,224,0.13);
+    --white:#FFFFFF; --off-white:#E8F0F5; --muted:#7A9BB5;
+    --border:rgba(0,200,224,0.18); --green:#22C55E; --amber:#F59E0B; --red:#EF4444;
+  }
+  html { font-family:'Inter',sans-serif; background:var(--navy); color:var(--white); font-size:11px; }
+
+  .page { max-width:1080px; margin:0 auto; display:flex; flex-direction:column; min-height:100vh; }
+
+  /* ── HERO ── */
+  .hero {
+    background:linear-gradient(135deg,#0D1B2A 0%,#0a2540 60%,#0e2d40 100%);
+    display:grid; grid-template-columns:1fr 1fr;
+    position:relative; overflow:hidden; flex-shrink:0;
+  }
+  .hero::before { content:''; position:absolute; inset:0;
+    background:radial-gradient(ellipse 60% 80% at 70% 50%,rgba(0,200,224,0.08) 0%,transparent 70%);
+    pointer-events:none; }
+  .grid-lines { position:absolute; inset:0;
+    background-image:linear-gradient(rgba(0,200,224,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,224,0.04) 1px,transparent 1px);
+    background-size:36px 36px; }
+  .hero-left { padding:28px 32px 28px 36px; display:flex; flex-direction:column; justify-content:center; position:relative; z-index:2; }
+  .logo { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; margin-bottom:16px; }
+  .logo span { color:var(--cyan); }
+  .eyebrow { font-size:8px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--cyan); margin-bottom:8px; }
+  .hero-title { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; line-height:1.25; margin-bottom:10px; }
+  .hero-title em { color:var(--cyan); font-style:normal; }
+  .hero-sub { font-size:10.5px; color:var(--muted); line-height:1.6; margin-bottom:12px; max-width:360px; }
+  .hero-meta { display:flex; gap:16px; align-items:center; }
+  .hero-url { font-size:10px; color:var(--cyan-dim); }
+  .client-inline { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip-sm { font-size:9px; font-weight:600; color:var(--muted); background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:2px 8px; }
+
+  /* ── DASHBOARD PANEL ── */
+  .hero-right { padding:16px 20px 16px 8px; display:flex; align-items:center; justify-content:center; position:relative; z-index:2; }
+  .dp { background:var(--navy-card); border:1px solid var(--border); border-radius:10px; width:100%;
+    box-shadow:0 0 32px rgba(0,200,224,0.1),0 16px 40px rgba(0,0,0,0.4); overflow:hidden; }
+  .dp-bar { background:rgba(0,200,224,0.07); border-bottom:1px solid var(--border);
+    padding:7px 12px; display:flex; align-items:center; gap:8px; }
+  .dots { display:flex; gap:4px; }
+  .dots span { width:7px; height:7px; border-radius:50%; }
+  .dots span:nth-child(1){background:var(--red);} .dots span:nth-child(2){background:var(--amber);} .dots span:nth-child(3){background:var(--green);}
+  .dp-bartitle { font-size:9px; color:var(--muted); font-weight:500; }
+  .live-badge { margin-left:auto; display:flex; align-items:center; gap:4px; font-size:8px; color:var(--green); font-weight:700; letter-spacing:1px; }
+  .live-dot { width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+  .dp-body { padding:10px 12px; }
+  .dp-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:9px; }
+  .dp-stat { background:rgba(0,200,224,0.05); border:1px solid var(--border); border-radius:7px; padding:8px 10px; }
+  .dsl { font-size:8px; color:var(--muted); font-weight:500; letter-spacing:.5px; text-transform:uppercase; margin-bottom:2px; }
+  .dsv { font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:700; color:var(--white); }
+  .dsd { font-size:8px; color:var(--green); margin-top:1px; }
+  .bars-wrap { margin-bottom:8px; }
+  .bars-lbl { font-size:8px; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.5px; }
+  .bars { display:flex; align-items:flex-end; gap:3px; height:34px; }
+  .b { flex:1; background:linear-gradient(to top,var(--cyan-dim),var(--cyan)); border-radius:2px 2px 0 0; opacity:.65; }
+  .b.hi { opacity:1; background:linear-gradient(to top,#00a8bd,#00e5ff); }
+  .dp-pills-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:9px; }
+  .pill-grp { }
+  .pill-lbl { font-size:8px; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.5px; }
+  .pill { display:flex; align-items:center; gap:5px; margin-bottom:3px; }
+  .pill-name { font-size:8.5px; color:var(--off-white); width:32px; flex-shrink:0; }
+  .pill-bg { flex:1; height:4px; background:rgba(255,255,255,0.07); border-radius:2px; overflow:hidden; }
+  .pill-fill { height:100%; border-radius:2px; }
+  .pill-pct { font-size:8px; color:var(--muted); width:24px; text-align:right; flex-shrink:0; }
+  /* zone mini grid inside dp */
+  .dp-zones { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .dz { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:5px; padding:5px 8px; }
+  .dz-lbl { font-size:8px; color:var(--muted); }
+  .dz-val { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; color:var(--white); }
+  .dz-pk { font-size:7.5px; color:var(--green); }
+
+  /* ── TAG BAR ── */
+  .tag-bar { background:var(--navy-mid); border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    padding:8px 36px; display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+  .tag { font-size:9px; font-weight:600; letter-spacing:.8px; color:var(--cyan);
+    background:var(--cyan-glow); border:1px solid var(--border); border-radius:100px; padding:3px 10px; }
+  .tag-sep { color:var(--border); font-size:14px; }
+
+  /* ── BODY ── */
+  .body-grid { display:grid; grid-template-columns:1fr 1fr; gap:0; padding:0 36px; margin-top:18px; flex:1; }
+  .col-l { padding-right:28px; border-right:1px solid var(--border); }
+  .col-r { padding-left:28px; }
+
+  .sec-lbl { font-size:8px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--cyan);
+    margin-bottom:7px; padding-bottom:5px; border-bottom:1px solid var(--border); }
+  .sec-txt { font-size:11px; color:var(--muted); line-height:1.65; margin-bottom:10px; }
+
+  .client-box { background:var(--navy-card); border:1px solid var(--border); border-left:3px solid var(--cyan);
+    border-radius:0 6px 6px 0; padding:8px 12px; margin-bottom:12px; }
+  .crow { display:flex; gap:6px; align-items:baseline; }
+  .clbl { font-size:9px; font-weight:700; color:var(--white); }
+  .cval { font-size:10px; color:var(--muted); }
+
+  .prob-list { list-style:none; display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+  .prob-list li { font-size:11px; color:var(--muted); line-height:1.55; padding-left:14px; position:relative; }
+  .prob-list li::before { content:''; position:absolute; left:0; top:7px; width:5px; height:5px; border-radius:50%; background:var(--cyan); opacity:.6; }
+
+  .sol-box { background:linear-gradient(135deg,rgba(0,200,224,0.07),rgba(0,200,224,0.02));
+    border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:12px; }
+
+  .feat-grid { display:flex; flex-direction:column; gap:6px; }
+  .feat { display:flex; gap:9px; align-items:flex-start; }
+  .feat-n { font-family:'Space Grotesk',sans-serif; font-size:10px; font-weight:700; color:var(--cyan);
+    background:var(--cyan-glow); border:1px solid var(--border); border-radius:4px;
+    width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .feat-t { font-size:11px; color:var(--muted); line-height:1.5; }
+  .feat-t strong { color:var(--white); font-weight:600; }
+
+  /* right col */
+  .uc-cards { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .uc-card { background:var(--navy-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px;
+    position:relative; overflow:hidden; }
+  .uc-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%;
+    background:var(--cyan); border-radius:3px 0 0 3px; }
+  .uc-title { font-family:'Space Grotesk',sans-serif; font-size:11px; font-weight:700; color:var(--white); margin-bottom:6px; }
+  .uc-list { list-style:none; display:flex; flex-direction:column; gap:4px; }
+  .uc-list li { font-size:10.5px; color:var(--muted); padding-left:12px; position:relative; line-height:1.5; }
+  .uc-list li::before { content:'→'; position:absolute; left:0; color:var(--cyan); font-size:9px; top:1px; }
+
+  .alert-panel { background:var(--navy-card); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .ah { background:rgba(0,200,224,0.07); border-bottom:1px solid var(--border);
+    padding:6px 12px; font-size:9px; font-weight:700; color:var(--white); letter-spacing:.5px;
+    display:flex; align-items:center; gap:6px; }
+  .ah-dot { width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulse 1.5s infinite; }
+  .ab { padding:8px 10px; display:flex; flex-direction:column; gap:5px; }
+  .arow { display:grid; grid-template-columns:40px 1fr auto; gap:8px; align-items:center;
+    padding:5px 7px; background:rgba(255,255,255,0.03); border-radius:5px; border:1px solid rgba(255,255,255,0.05); }
+  .plate { font-family:'Space Grotesk',sans-serif; font-size:7.5px; font-weight:700; color:#1a1a1a;
+    background:#F5E642; border-radius:3px; padding:2px 3px; text-align:center; letter-spacing:.5px; line-height:1.4; }
+  .aname { font-size:9.5px; color:var(--white); font-weight:600; }
+  .atime { font-size:8px; color:var(--muted); }
+  .badge { font-size:7.5px; font-weight:700; letter-spacing:.5px; padding:2px 6px; border-radius:100px; white-space:nowrap; }
+  .bp { background:rgba(34,197,94,.15); color:var(--green); border:1px solid rgba(34,197,94,.3); }
+  .bb { background:rgba(239,68,68,.15); color:var(--red); border:1px solid rgba(239,68,68,.3); }
+  .bs { background:rgba(0,200,224,.1); color:var(--cyan); border:1px solid var(--border); }
+
+  /* ── FOOTER ── */
+  .footer { background:var(--navy-mid); border-top:1px solid var(--border); margin-top:18px;
+    padding:12px 36px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .fl { font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; }
+  .fl span { color:var(--cyan); }
+  .ftag { font-size:8.5px; color:var(--muted); margin-top:1px; }
+  .fc { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+  .fc a { font-size:10px; color:var(--cyan); text-decoration:none; }
+  .fc span { font-size:9px; color:var(--muted); }
+
+  /* ── LIVE TICKER BAR ── */
+  .live-ticker { background:rgba(0,200,224,0.06); border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    padding:5px 36px; display:flex; align-items:center; gap:12px; overflow:hidden; position:relative; }
+  .ticker-label { font-size:8px; font-weight:700; color:var(--cyan); letter-spacing:1.5px; text-transform:uppercase; white-space:nowrap; flex-shrink:0; }
+  .ticker-track { display:flex; gap:32px; animation:ticker 28s linear infinite; white-space:nowrap; }
+  .ticker-track:hover { animation-play-state:paused; }
+  .ticker-item { font-size:9px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+  .ticker-item strong { color:var(--white); }
+  .ticker-dot { width:4px; height:4px; border-radius:50%; background:var(--cyan); opacity:.5; }
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── LIVE STATS STRIP ── */
+  .live-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:0 36px 14px;
+    background:var(--navy-card); border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .ls-cell { padding:10px 14px; border-right:1px solid var(--border); position:relative; }
+  .ls-cell:last-child { border-right:none; }
+  .ls-lbl { font-size:8px; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:3px; }
+  .ls-val { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; color:var(--white); line-height:1; }
+  .ls-sub { font-size:8px; color:var(--green); margin-top:2px; }
+  .ls-live { position:absolute; top:7px; right:8px; display:flex; align-items:center; gap:3px; }
+  .ls-live-dot { width:4px; height:4px; border-radius:50%; background:var(--green); animation:pulse 1.5s infinite; }
+  .ls-live-txt { font-size:7px; color:var(--green); font-weight:700; letter-spacing:.8px; }
+
+  /* ── ANPR LIVE FEED ── */
+  .anpr-live-wrap { margin:0 36px 14px; }
+  .anpr-feed-row { display:grid; grid-template-columns:40px 1fr auto; gap:8px; align-items:center;
+    padding:5px 7px; background:rgba(255,255,255,0.03); border-radius:5px; border:1px solid rgba(255,255,255,0.05);
+    margin-bottom:4px; animation:fadeSlide .4s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── CTA STRIP ── */
+  .cta-strip { background:linear-gradient(135deg,rgba(0,200,224,0.10),rgba(0,200,224,0.04));
+    border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    padding:14px 36px; display:flex; align-items:center; justify-content:space-between; margin-bottom:0; }
+  .cta-left h3 { font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; color:var(--white); margin-bottom:3px; }
+  .cta-left p { font-size:10px; color:var(--muted); }
+  .cta-btns { display:flex; gap:8px; align-items:center; }
+  .btn-primary { font-family:'Space Grotesk',sans-serif; font-size:10px; font-weight:700;
+    background:var(--cyan); color:var(--navy); border:none; border-radius:6px; padding:8px 18px;
+    cursor:pointer; letter-spacing:.5px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+    transition:background .2s, transform .15s, box-shadow .2s;
+    box-shadow:0 0 16px rgba(0,200,224,0.35); }
+  .btn-primary:hover { background:#00e5ff; transform:translateY(-1px); box-shadow:0 0 24px rgba(0,200,224,0.55); }
+  .btn-secondary { font-size:10px; font-weight:600; color:var(--cyan); border:1px solid var(--border);
+    background:transparent; border-radius:6px; padding:8px 14px; cursor:pointer; text-decoration:none;
+    transition:border-color .2s, background .2s; display:inline-flex; align-items:center; gap:5px; }
+  .btn-secondary:hover { border-color:var(--cyan); background:rgba(0,200,224,0.07); }
+
+  /* clock */
+  .live-clock { font-family:'Space Grotesk',sans-serif; font-size:9px; color:var(--cyan-dim);
+    background:rgba(0,200,224,0.07); border:1px solid var(--border); border-radius:4px;
+    padding:3px 8px; display:flex; align-items:center; gap:5px; }
+  .clock-dot { width:4px; height:4px; border-radius:50%; background:var(--green); animation:pulse 1.5s infinite; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="grid-lines"></div>
+    <div class="hero-left">
+      <div class="logo">SMARG<span>.</span></div>
+      <div class="eyebrow">Enterprise AI Video Analytics</div>
+      <h1 class="hero-title">AI-Powered Smart Surveillance<br>&amp; Analytics for <em>Malls &amp; Retail</em></h1>
+      <p class="hero-sub">Converting existing CCTV into an intelligent real-time platform — footfall, behaviour, parking &amp; security in one unified system.</p>
+      <div class="client-inline">
+        <div class="chip-sm">Inorbit Mall (6 cities)</div>
+        <div class="chip-sm">Shoppers Stop</div>
+        <div class="chip-sm">Nexus Malls Indore</div>
+        <div class="chip-sm">High Street Apollo</div>
+        <div class="chip-sm">Creaticity</div>
+        <div class="chip-sm">Shree Balaji Agora</div>
+      </div>
+      <div style="margin-top:10px"><span class="hero-url">www.smargtech.com</span></div>
+    </div>
+    <div class="hero-right">
+      <div class="dp">
+        <div class="dp-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="dp-bartitle">Live Footfall Analytics Dashboard</div>
+          <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+        </div>
+        <div class="dp-body">
+          <div class="dp-stats">
+            <div class="dp-stat">
+              <div class="dsl">Total IN</div>
+              <div class="dsv">1,47,697</div>
+              <div class="dsd">↑ 8.3% vs last week</div>
+            </div>
+            <div class="dp-stat">
+              <div class="dsl">Total OUT</div>
+              <div class="dsv">1,52,319</div>
+              <div class="dsd">↑ 6.1% vs last week</div>
+            </div>
+          </div>
+          <div class="bars-wrap">
+            <div class="bars-lbl">Zone-wise hourly footfall</div>
+            <div class="bars">
+              <div class="b" style="height:35%"></div><div class="b" style="height:50%"></div>
+              <div class="b" style="height:72%"></div><div class="b hi" style="height:100%"></div>
+              <div class="b" style="height:86%"></div><div class="b" style="height:62%"></div>
+              <div class="b" style="height:45%"></div><div class="b" style="height:55%"></div>
+              <div class="b" style="height:38%"></div><div class="b" style="height:28%"></div>
+            </div>
+          </div>
+          <div class="dp-pills-row">
+            <div class="pill-grp">
+              <div class="pill-lbl">Gender</div>
+              <div class="pill"><div class="pill-name">Female</div><div class="pill-bg"><div class="pill-fill" style="width:60%;background:var(--cyan)"></div></div><div class="pill-pct">60%</div></div>
+              <div class="pill"><div class="pill-name">Male</div><div class="pill-bg"><div class="pill-fill" style="width:40%;background:var(--muted)"></div></div><div class="pill-pct">40%</div></div>
+            </div>
+            <div class="pill-grp">
+              <div class="pill-lbl">Age Group</div>
+              <div class="pill"><div class="pill-name">18–34</div><div class="pill-bg"><div class="pill-fill" style="width:52%;background:var(--cyan)"></div></div><div class="pill-pct">52%</div></div>
+              <div class="pill"><div class="pill-name">35–54</div><div class="pill-bg"><div class="pill-fill" style="width:30%;background:var(--muted)"></div></div><div class="pill-pct">30%</div></div>
+              <div class="pill"><div class="pill-name">55+</div><div class="pill-bg"><div class="pill-fill" style="width:18%;background:rgba(122,155,181,0.4)"></div></div><div class="pill-pct">18%</div></div>
+            </div>
+          </div>
+          <div class="bars-lbl" style="margin-bottom:6px">Zone Intelligence</div>
+          <div class="dp-zones">
+            <div class="dz"><div class="dz-lbl">Entrance &amp; Entry</div><div class="dz-val">38%</div><div class="dz-pk">Peak 12–2 PM</div></div>
+            <div class="dz"><div class="dz-lbl">Food Court</div><div class="dz-val">27%</div><div class="dz-pk">Peak 1–3 PM</div></div>
+            <div class="dz"><div class="dz-lbl">Shoppers Stop</div><div class="dz-val">21%</div><div class="dz-pk">Peak 6–8 PM</div></div>
+            <div class="dz"><div class="dz-lbl">LED Lobby</div><div class="dz-val">14%</div><div class="dz-pk">Steady all day</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CLOCK BAR -->
+  <div style="background:var(--navy-mid);padding:4px 36px;display:flex;justify-content:flex-end;border-bottom:1px solid var(--border)">
+    <div class="live-clock"><div class="clock-dot"></div><span id="liveClock">--:--:--</span>&nbsp;IST &nbsp;|&nbsp; <span id="liveDate">--</span></div>
+  </div>
+
+  <!-- TAG BAR -->
+  <div class="tag-bar">
+    <div class="tag">AI Video Analytics</div>
+    <div class="tag">Footfall Intelligence</div>
+    <div class="tag">ANPR &amp; Parking</div>
+    <div class="tag">Multi-Site Monitoring</div>
+    <div class="tag">FASTag / RFID / POS</div>
+    <div class="tag">PAN India Deployed</div>
+  </div>
+
+  <!-- LIVE TICKER -->
+  <div class="live-ticker">
+    <span class="ticker-label">⚡ Live Feed</span>
+    <div style="overflow:hidden;flex:1;display:flex">
+      <div class="ticker-track" id="tickerTrack">
+        <span class="ticker-item"><strong>Inorbit Vadodara</strong> · Footfall today: <strong id="t1">14,231</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Nexus Indore</strong> · Footfall today: <strong id="t2">11,847</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Shoppers Stop</strong> · Footfall today: <strong id="t3">8,562</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Inorbit Malad</strong> · Footfall today: <strong id="t4">19,304</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>High Street Apollo</strong> · Vehicles parked: <strong id="t5">423</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Creaticity</strong> · Peak zone: <strong>Food Court</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Inorbit Hyderabad</strong> · Footfall today: <strong id="t6">22,109</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Shree Balaji Agora</strong> · Alerts today: <strong id="t7">3</strong> <span class="ticker-dot"></span></span>
+        <!-- duplicate for seamless loop -->
+        <span class="ticker-item"><strong>Inorbit Vadodara</strong> · Footfall today: <strong>14,231</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Nexus Indore</strong> · Footfall today: <strong>11,847</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Shoppers Stop</strong> · Footfall today: <strong>8,562</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Inorbit Malad</strong> · Footfall today: <strong>19,304</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>High Street Apollo</strong> · Vehicles parked: <strong>423</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Creaticity</strong> · Peak zone: <strong>Food Court</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Inorbit Hyderabad</strong> · Footfall today: <strong>22,109</strong> <span class="ticker-dot"></span></span>
+        <span class="ticker-item"><strong>Shree Balaji Agora</strong> · Alerts today: <strong>3</strong> <span class="ticker-dot"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body-grid">
+
+    <!-- LEFT -->
+    <div class="col-l">
+      <div class="sec-lbl">Client Overview</div>
+      <p class="sec-txt">Smarg is deployed across premium retail destinations including Inorbit Mall (Vadodara, Malad, Vashi, Hyderabad, Visakhapatnam, Hubballi), Shoppers Stop, High Street Apollo, Nexus Malls Indore, Creaticity, and Shree Balaji Agora Mall — delivering scalable AI surveillance PAN India.</p>
+      <div class="client-box">
+        <div class="crow"><span class="clbl">Client</span><span class="cval">Leading Mall Chain &amp; Retail Groups</span></div>
+        <div class="crow"><span class="clbl">Location</span><span class="cval">PAN India</span></div>
+      </div>
+
+      <div class="sec-lbl">Problem Statement</div>
+      <ul class="prob-list">
+        <li>Conventional CCTV offers no real-time intelligence — creating gaps in customer behaviour understanding</li>
+        <li>Poor crowd flow visibility leads to congestion and missed operational decisions</li>
+        <li>Security, parking &amp; footfall data siloed across separate systems — high overhead, low ROI</li>
+      </ul>
+
+      <div class="sec-lbl">Smarg Solution</div>
+      <div class="sol-box">
+        <p class="sec-txt" style="margin:0">Smarg converts existing CCTV into an <strong style="color:var(--white)">AI-powered analytics platform</strong> with real-time insights, heat maps, and movement tracking — plus smart parking via ANPR, FASTag, RFID, POS, and boom barrier integration on a single centralised dashboard.</p>
+      </div>
+
+      <div class="sec-lbl">Features Deployed</div>
+      <div class="feat-grid">
+        <div class="feat"><div class="feat-n">1</div><div class="feat-t"><strong>AI Video Analytics</strong> — Footfall counting, age &amp; gender insights, heat maps, zone-wise movement</div></div>
+        <div class="feat"><div class="feat-n">2</div><div class="feat-t"><strong>Peak &amp; Visitor Intelligence</strong> — Peak time analysis, congestion insights, visitor behaviour tracking</div></div>
+        <div class="feat"><div class="feat-n">3</div><div class="feat-t"><strong>Centralized Monitoring</strong> — Real-time control center for multi-location surveillance</div></div>
+        <div class="feat"><div class="feat-n">4</div><div class="feat-t"><strong>Vehicle &amp; Parking Analytics</strong> — Vehicle counting, classification, dwell time, live availability</div></div>
+        <div class="feat"><div class="feat-n">5</div><div class="feat-t"><strong>Smart Integration</strong> — ANPR, RFID, FASTag, POS, boom barriers, multi-mode entry management</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-r">
+      <div class="sec-lbl">Use Cases Deployed</div>
+      <div class="uc-cards">
+        <div class="uc-card">
+          <div class="uc-title">1. Visitor &amp; Behavior Intelligence</div>
+          <ul class="uc-list">
+            <li>Real-time footfall, crowd insights, peak time analysis &amp; heat maps for planning</li>
+            <li>Age &amp; gender analytics and high-engagement zone tracking</li>
+          </ul>
+        </div>
+        <div class="uc-card">
+          <div class="uc-title">2. Vehicle &amp; Smart Parking Intelligence</div>
+          <ul class="uc-list">
+            <li>Live parking availability, vehicle type, dwell time &amp; movement tracking</li>
+            <li>ANPR access control — blacklist/premium detection, centralised entry management</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sec-lbl">Vehicle Tracking &amp; Alert Dashboard</div>
+      <div class="alert-panel">
+        <div class="ah"><div class="ah-dot"></div>ANPR Recognition Log — Live</div>
+        <div class="ab">
+          <div class="arow">
+            <div class="plate">MH 12<br>AB 4521</div>
+            <div><div class="aname">Gate 1 — Entry</div><div class="atime">14 May · 15:02:14</div></div>
+            <div class="badge bp">PREMIUM</div>
+          </div>
+          <div class="arow">
+            <div class="plate">GJ 01<br>CX 7890</div>
+            <div><div class="aname">Gate 2 — Entry</div><div class="atime">14 May · 15:04:38</div></div>
+            <div class="badge bb">BLACKLIST</div>
+          </div>
+          <div class="arow">
+            <div class="plate">KA 05<br>MN 2233</div>
+            <div><div class="aname">Parking B2 — Exit</div><div class="atime">14 May · 15:06:51</div></div>
+            <div class="badge bs">STANDARD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE STATS STRIP -->
+  <div class="live-strip">
+    <div class="ls-cell">
+      <div class="ls-lbl">Total Footfall Today</div>
+      <div class="ls-val" id="statFootfall">1,47,697</div>
+      <div class="ls-sub" id="statFootfallSub">↑ 8.3% vs last week</div>
+      <div class="ls-live"><div class="ls-live-dot"></div><span class="ls-live-txt">LIVE</span></div>
+    </div>
+    <div class="ls-cell">
+      <div class="ls-lbl">Vehicles Parked Now</div>
+      <div class="ls-val" id="statVehicles">1,243</div>
+      <div class="ls-sub">↑ Occupancy 74%</div>
+      <div class="ls-live"><div class="ls-live-dot"></div><span class="ls-live-txt">LIVE</span></div>
+    </div>
+    <div class="ls-cell">
+      <div class="ls-lbl">Active Sites</div>
+      <div class="ls-val">14</div>
+      <div class="ls-sub">PAN India</div>
+    </div>
+    <div class="ls-cell">
+      <div class="ls-lbl">Alerts Triggered Today</div>
+      <div class="ls-val" id="statAlerts">7</div>
+      <div class="ls-sub" id="statAlertSub" style="color:var(--amber)">2 unresolved</div>
+      <div class="ls-live"><div class="ls-live-dot"></div><span class="ls-live-txt">LIVE</span></div>
+    </div>
+  </div>
+
+  <!-- CTA STRIP -->
+  <div class="cta-strip">
+    <div class="cta-left">
+      <h3>See Smarg in action at your mall</h3>
+      <p>Schedule a live demo — we'll show real-time analytics from your own camera feeds within 48 hours.</p>
+    </div>
+    <div class="cta-btns">
+      <a class="btn-primary" href="mailto:presales@smargtech.com?subject=Demo%20Request%20–%20Smarg%20AI%20Surveillance&body=Hi%20Smarg%20team%2C%0A%0AI%20came%20across%20your%20brochure%20and%20would%20like%20to%20schedule%20a%20live%20demo%20for%20our%20mall%2Fretail%20chain.%0A%0AName%3A%0AOrganisation%3A%0ALocation%3A%0ANumber%20of%20Sites%3A%0A%0ALooking%20forward%20to%20connecting.">
+        📩 Book a Demo
+      </a>
+      <a class="btn-secondary" href="mailto:presales@smargtech.com?subject=Enquiry%20–%20Smarg%20AI%20Brochure">
+        ✉ Contact Us
+      </a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div><div class="fl">SMARG<span>.</span></div><div class="ftag">Enterprise AI Video Analytics</div></div>
+    <div class="fc">
+      <a href="mailto:presales@smargtech.com">presales@smargtech.com</a>
+      <span>www.smargtech.com</span>
+    </div>
+  </div>
+
+</div>
+<script>
+// ── LIVE CLOCK ──
+function updateClock() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+  const dateStr = now.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+  document.getElementById('liveClock').textContent = timeStr;
+  document.getElementById('liveDate').textContent = dateStr;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ── LIVE FOOTFALL COUNTER (slowly ticks up) ──
+let footfall = 147697;
+let vehicles = 1243;
+let alerts = 7;
+function tickStats() {
+  // Footfall: random +1 to +4 every 3s
+  footfall += Math.floor(Math.random() * 4) + 1;
+  document.getElementById('statFootfall').textContent = footfall.toLocaleString('en-IN');
+
+  // Vehicles: fluctuate ±2
+  vehicles += Math.floor(Math.random() * 5) - 2;
+  vehicles = Math.max(1100, Math.min(1400, vehicles));
+  document.getElementById('statVehicles').textContent = vehicles.toLocaleString('en-IN');
+
+  // Alerts: occasional +1
+  if (Math.random() < 0.08) {
+    alerts += 1;
+    document.getElementById('statAlerts').textContent = alerts;
+    document.getElementById('statAlertSub').textContent = Math.ceil(alerts * 0.3) + ' unresolved';
+  }
+
+  // Update ticker numbers too
+  const ids = ['t1','t2','t3','t4','t6'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const cur = parseInt(el.textContent.replace(/,/g,''));
+      el.textContent = (cur + Math.floor(Math.random()*3)+1).toLocaleString('en-IN');
+    }
+  });
+}
+setInterval(tickStats, 3000);
+
+// ── LIVE ANPR LOG (new entry flashes into the alert panel every 7s) ──
+const plates = [
+  {plate:'MH 04\nAB 8831', gate:'Gate 1 — Entry', badge:'bp', label:'PREMIUM'},
+  {plate:'DL 09\nZX 2290', gate:'Gate 3 — Entry', badge:'bs', label:'STANDARD'},
+  {plate:'RJ 14\nKL 5502', gate:'Parking B1 — Exit', badge:'bs', label:'STANDARD'},
+  {plate:'KA 01\nMM 7743', gate:'Gate 2 — Entry', badge:'bb', label:'BLACKLIST'},
+  {plate:'GJ 18\nPQ 3317', gate:'Parking A2 — Exit', badge:'bp', label:'PREMIUM'},
+  {plate:'MH 12\nDF 6640', gate:'Gate 1 — Entry', badge:'bs', label:'STANDARD'},
+  {plate:'TN 22\nST 9981', gate:'Gate 4 — Entry', badge:'bp', label:'PREMIUM'},
+];
+let anprIdx = 0;
+function addAnprRow() {
+  const ab = document.querySelector('.ab');
+  if (!ab) return;
+  const entry = plates[anprIdx % plates.length];
+  anprIdx++;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const dateStr = now.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+  const row = document.createElement('div');
+  row.className = 'arow';
+  row.style.animation = 'fadeSlide .4s ease';
+  row.innerHTML = `
+    <div class="plate">${entry.plate}</div>
+    <div><div class="aname">${entry.gate}</div><div class="atime">${dateStr} · ${timeStr}</div></div>
+    <div class="badge ${entry.badge}">${entry.label}</div>`;
+  ab.insertBefore(row, ab.firstChild);
+  // Keep only 4 rows
+  while (ab.children.length > 4) ab.removeChild(ab.lastChild);
+}
+setInterval(addAnprRow, 7000);
+
+// ── LIVE BARS (hero dashboard bar chart animates slightly) ──
+const barHeights = [35,50,72,100,86,62,45,55,38,28];
+function animateBars() {
+  const bars = document.querySelectorAll('.b');
+  bars.forEach((b, i) => {
+    const base = barHeights[i];
+    const jitter = (Math.random() * 8) - 4;
+    const newH = Math.max(10, Math.min(100, base + jitter));
+    b.style.height = newH + '%';
+    b.style.transition = 'height 1.2s ease';
+  });
+}
+setInterval(animateBars, 4000);
+</script>
+</body>
+</html>
